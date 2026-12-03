@@ -3,11 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <meta name="theme-color" content="#111d24" />
+    <link rel="icon" href="./globe.svg" type="image/svg+xml" />
+    <title>Włocławek in miniature · Snow Globe Atlas</title>
+    <meta
+      name="description"
+      content="Turn and shake a 3D snow globe of Włocławek. Explore the green Śmigły-Rydz Bridge and the cathedral above the Vistula, modeled from maps and photographs."
+    />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta
+      property="og:title"
+      content="Włocławek in miniature · Snow Globe Atlas"
+    />
+    <meta
+      property="og:description"
+      content="A Polish river city under glass. Turn the globe, shake the snow, and explore two landmarks along the Vistula."
+    />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -15,8 +26,111 @@
     <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
-    <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
-    <advent-badge day="3" name="Snow globe"></advent-badge>
-    <main id="app"></main>
+    <header class="mast">
+      <a class="identity" href="./" aria-label="Snow Globe Atlas home"
+        ><i data-icon="logo"></i>Snow Globe Atlas</a
+      >
+      <button class="notes-open" id="notes-open" aria-label="Open field notes">
+        <i data-icon="book"></i><span>Field notes</span>
+      </button>
+      <advent-badge day="3" name="Snow globe"></advent-badge>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="city-title">
+        <p class="location"><span></span>Kuyavia, Poland</p>
+        <h1 id="city-title">Włocławek<br /><em>in miniature.</em></h1>
+        <p class="description">
+          Look across the Vistula at the cathedral’s twin spires and the green
+          steel bridge, all tucked inside a winter snow globe.
+        </p>
+        <button class="shake" id="shake">
+          <i data-icon="snow"></i><span>Shake the globe</span>
+        </button>
+        <div class="landmarks">
+          <h2>Landmark views</h2>
+          <div class="landmark-list">
+            <button data-place="bridge" aria-pressed="false">
+              <img src="./photos/bridge.jpg" alt="" /><span>Green bridge</span
+              ><i data-icon="focus"></i>
+            </button>
+            <button data-place="cathedral" aria-pressed="false">
+              <img src="./photos/cathedral.jpg" alt="" /><span>Cathedral</span
+              ><i data-icon="focus"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="viewer" aria-label="Interactive snow globe">
+        <div class="stage">
+          <div class="shadow"></div>
+          <canvas
+            id="globe"
+            tabindex="0"
+            aria-label="3D Włocławek snow globe. Drag or use left and right arrow keys to rotate. Use plus and minus to zoom."
+          ></canvas>
+          <img
+            class="fallback"
+            hidden
+            alt="A glass snow globe containing Włocławek, the green bridge and the cathedral, on a walnut and brass base."
+          />
+        </div>
+        <div class="viewer-bar">
+          <span class="gesture"
+            ><i data-icon="orbit"></i><span>Drag to rotate</span></span
+          >
+          <div class="tools" aria-label="Camera controls">
+            <button id="zoom-out" title="Zoom out" aria-label="Zoom out">
+              <i data-icon="minus"></i>
+            </button>
+            <button id="zoom-in" title="Zoom in" aria-label="Zoom in">
+              <i data-icon="plus"></i>
+            </button>
+            <button
+              id="reset"
+              title="Return to full globe"
+              aria-label="Return to full globe"
+            >
+              <i data-icon="reset"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span class="coords"
+        ><i data-icon="pin"></i>52.6637° N &nbsp; 19.0694° E</span
+      ><a href="https://www.openstreetmap.org/copyright"
+        >Map data © OpenStreetMap contributors</a
+      >
+    </footer>
+    <dialog id="notes" aria-labelledby="notes-title">
+      <div class="dialog-top">
+        <h2 id="notes-title">Field notes</h2>
+        <button id="close" aria-label="Close field notes" title="Close">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <p class="notes-intro">
+        The miniature follows a 580-metre radius around the Vistula crossing.
+        OpenStreetMap supplies the riverbanks, streets and building footprints.
+        A winter-tinted aerial photograph from Poland’s national Geoportal gives
+        the ground its texture. The landmarks are enlarged for visibility under
+        glass.
+      </p>
+      <div id="photo-notes"></div>
+      <p class="map-source">
+        <a href="https://www.openstreetmap.org/#map=16/52.6637/19.0694"
+          >View the riverfront on OpenStreetMap</a
+        >
+        ·
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/"
+          >Map data licence</a
+        >
+        ·
+        <a href="https://www.geoportal.gov.pl/en/data/orthophotomap-orto/"
+          >GUGiK orthophotography</a
+        >
+      </p>
+    </dialog>
   </body>
 </html>

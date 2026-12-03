@@ -4,28 +4,11 @@
 const site = 'https://advent-of-slop.quesma.com';
 
 const css = `
-  nav {
-    position: fixed;
-    top: 0;
-    right: 0;
-    z-index: 2147483647;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.35em;
-    max-width: 100vw;
-    box-sizing: border-box;
-    padding: 0.35rem 0.7rem;
-    border-bottom-left-radius: 0.5rem;
-    background: #b8232f;
-    font: 700 0.8125rem/1.2 system-ui, sans-serif;
-  }
-  a {
-    color: #f6ecd6;
-    text-decoration: none;
-  }
-  a:hover {
-    text-decoration: underline;
-  }
+  nav {display:flex;align-items:center;gap:.45em;font:500 .78rem/1.35 system-ui,sans-serif;color:#c6cfc9;border-left:1px solid #72808470;padding-left:clamp(12px,2vw,32px)}
+  a {color:inherit;text-decoration:none} a:hover{text-decoration:underline}
+  a:last-child {color:#ebcfa4}
+  @media(max-width:1050px){nav{flex-direction:column;align-items:flex-start;gap:0;font-size:.72rem}}
+  @media(max-width:700px){nav{font-size:.64rem;padding-left:10px}}
 `;
 
 const link = (href: string, text: string): HTMLAnchorElement => {
