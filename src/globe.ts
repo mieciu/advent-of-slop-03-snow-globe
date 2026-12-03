@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createBuildings } from './buildings';
 import { createTerrain } from './terrain';
 import { createLandmarks } from './landmarks';
 
@@ -246,7 +247,7 @@ function createSnow() {
   return { flakes, update, material };
 }
 
-export function mountGlobe(
+export async function mountGlobe(
   canvas: HTMLCanvasElement,
   onFocus: (place: Place) => void,
 ) {
@@ -296,7 +297,14 @@ export function mountGlobe(
     snow = createSnow(),
     city = createTerrain(),
     landmarks = createLandmarks();
-  object.add(createPedestal(), city, landmarks, snow.flakes, glass);
+  object.add(
+    createPedestal(),
+    city,
+    landmarks,
+    snow.flakes,
+    glass,
+    await createBuildings(),
+  );
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
   controls.enableDamping = true;
@@ -325,9 +333,9 @@ export function mountGlobe(
       bounds.getCenter(target);
       const direction =
         place === 'cathedral'
-          ? new THREE.Vector3(-0.91, 0.32, 0.15)
+          ? new THREE.Vector3(0.44, 0.85, 0.92)
           : new THREE.Vector3(-1, 0.23, -0.33);
-      const distance = place === 'cathedral' ? 5.0 : 10.4;
+      const distance = place === 'cathedral' ? 2.95 : 10.4;
       position = target
         .clone()
         .addScaledVector(

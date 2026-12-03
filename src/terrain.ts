@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import rawMap from './data/wloclawek.json';
+import streetMap from './data/streets.json';
 import winterOrthophoto from './data/winter-ortho.webp';
 
 type Point = [number, number];
-type RoofPoint = [number, number, number];
 type Ring = Point[];
 type Polygon = Ring[];
 type Vertex = [number, number, number];
@@ -11,8 +11,6 @@ type MapExtract = {
   land: Polygon[];
   water: Polygon[];
   lawns: Polygon[];
-  roads: [number, Ring][];
-  buildings: [number, number, Ring, RoofPoint[][]][];
   trees: [number, number, number][];
 };
 
@@ -60,43 +58,17 @@ class Surfaces {
     this.triangle(b, c, d, tint);
   }
 
-  polygon(rings: Polygon, height: number, tint: string, relief?: number[]) {
+  polygon(rings: Polygon, height: number, tint: string) {
     const loops = rings.map((ring) =>
       ring.map(([x, z]) => new THREE.Vector2(x / 1000, z / 1000)),
     );
     const [outline, ...holes] = loops;
     if (!outline) return;
     const points = loops.flat();
-    const vertex = (i: number): Vertex => [
-      points[i]!.x,
-      height + (relief?.[i] ?? 0),
-      points[i]!.y,
-    ];
+    const vertex = (i: number): Vertex => [points[i]!.x, height, points[i]!.y];
     for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(outline, holes)) {
       this.triangle(vertex(c!), vertex(b!), vertex(a!), tint);
     }
-  }
-
-  ribbon(
-    x: number,
-    z: number,
-    endX: number,
-    endZ: number,
-    y: number,
-    width: number,
-    tint: string,
-  ) {
-    const length = Math.hypot(endX - x, endZ - z);
-    if (!length) return;
-    const dx = (((endZ - z) / length) * width) / 2;
-    const dz = (((x - endX) / length) * width) / 2;
-    this.quad(
-      [x - dx, y, z - dz],
-      [endX - dx, y, endZ - dz],
-      [endX + dx, y, endZ + dz],
-      [x + dx, y, z + dz],
-      tint,
-    );
   }
 
   mesh(material: THREE.Material, georeferenced = false) {
@@ -191,86 +163,6 @@ function addRiver(surface: Surfaces, ripples: Surfaces) {
   }
 }
 
-const facades = [
-  '#ae8574',
-  '#d9c4a6',
-  '#cdc4b1',
-  '#b9ac96',
-  '#ac988b',
-  '#cfb395',
-  '#bc9a80',
-  '#c9beb0',
-];
-const roofs = [
-  '#d4d7cc',
-  '#9daaaa',
-  '#8c9996',
-  '#aab8b4',
-  '#d4d7cf',
-  '#acaba3',
-];
-const windows = ['#4d6265', '#6a7373', '#756e5f', '#c4a56e', '#f5d399'];
-function addBuildings(surfaces: Surfaces) {
-  for (const [osmId, height, outline, roof] of map.buildings) {
-    const rng = randomSequence(osmId);
-    const pick = (palette: string[]) =>
-      palette[Math.floor(rng() * palette.length)]!;
-    const h = height / 1000,
-      facade = pick(facades);
-    const floorCount = Math.max(1, Math.round(h / 0.046));
-    const area = outline.reduce((a, [x, z], i) => {
-      const [nx, nz] = outline[(i + 1) % outline.length]!;
-      return a + x * nz - nx * z;
-    }, 0);
-    for (let i = 0; i < outline.length; i++) {
-      const [ax, az] = outline[i]!,
-        [bx, bz] = outline[(i + 1) % outline.length]!;
-      const x = ax / 1000,
-        z = az / 1000,
-        nx = bx / 1000,
-        nz = bz / 1000;
-      const dx = nx - x,
-        dz = nz - z,
-        length = Math.hypot(dx, dz);
-      surfaces.quad([x, 0, z], [x, h, z], [nx, h, nz], [nx, 0, nz], facade);
-      if (length < 0.032) continue;
-      const bays = Math.floor(length / 0.035);
-      const shell = area > 0 ? 1 : -1;
-      const ox = (dz / length) * 0.0014 * shell,
-        oz = (-dx / length) * 0.0014 * shell;
-      const wall = (t: number, y: number): Vertex => [
-        x + dx * t + ox,
-        y,
-        z + dz * t + oz,
-      ];
-      for (let f = 0; f < floorCount; f++) {
-        const bottom = (h * (f + 0.22)) / floorCount,
-          top = (h * (f + 0.7)) / floorCount;
-        for (let bay = 0; bay < bays; bay++) {
-          const left = (bay + 0.32) / bays,
-            right = (bay + 0.68) / bays;
-          surfaces.quad(
-            wall(left, bottom),
-            wall(right, bottom),
-            wall(right, top),
-            wall(left, top),
-            pick(windows),
-          );
-        }
-      }
-    }
-    const snowy = pick(roofs);
-    for (const [i, facet] of roof.entries()) {
-      surfaces.polygon(
-        [facet.map(([x, z]) => [x, z])],
-        h + 0.0015,
-        i % 2 ? snowy : pick(roofs),
-        facet.map(([, , rise]) => rise / 1000),
-      );
-    }
-  }
-}
-
 // Evergreen tiers and the snow-striped branches of leafless broadleaf trees share a single mesh.
 function branch(
   s: Surfaces,
@@ -359,44 +251,123 @@ function addTrees(s: Surfaces) {
   }
 }
 
+function addStreets(ground: Surfaces, pavement: Surfaces) {
+  const { paths, asphalt, setts, crossings, aprons, junction } = streetMap;
+  const roadLevel = 0.004;
+  for (const polygon of paths as Polygon[])
+    ground.polygon(polygon, 0.003, '#dbd8cb');
+  for (const polygon of asphalt as Polygon[])
+    pavement.polygon(polygon, roadLevel, '#696e70');
+  for (const polygon of setts as Polygon[])
+    pavement.polygon(polygon, roadLevel - 0.0002, '#a6998d');
+
+  // Crossing bars follow the road heading at each mapped crossing node.
+  for (const [px, pz, heading, width] of crossings as [
+    number,
+    number,
+    number,
+    number,
+  ][]) {
+    const x = px / 1000,
+      z = pz / 1000;
+    const dx = Math.cos(heading) / 116,
+      dz = Math.sin(heading) / 116;
+    const mark = (along: number, across: number): Vertex => [
+      x + along * dx - across * dz,
+      roadLevel + 0.001,
+      z + along * dz + across * dx,
+    ];
+    for (let side = -(width - 1) / 2; side + 0.5 < width / 2; side += 1) {
+      pavement.quad(
+        mark(-1.6, side),
+        mark(1.6, side),
+        mark(1.6, side + 0.5),
+        mark(-1.6, side + 0.5),
+        '#dddccf',
+      );
+    }
+  }
+
+  for (const [a, b] of streetMap.dashes as [Point, Point][]) {
+    const dx = b[0] - a[0],
+      dz = b[1] - a[1];
+    const halfWidth = 0.11 / (116 * Math.hypot(dx, dz));
+    const corner = (p: Point, side: number): Vertex => [
+      p[0] / 1000 - dz * halfWidth * side,
+      roadLevel + 0.0007,
+      p[1] / 1000 + dx * halfWidth * side,
+    ];
+    pavement.quad(
+      corner(a, -1),
+      corner(a, 1),
+      corner(b, 1),
+      corner(b, -1),
+      '#c9c8b9',
+    );
+  }
+
+  const [jx, jz] = junction as Point;
+  const island = Array.from({ length: 28 }, (_, i): Point => {
+    const radians = (2 * Math.PI * i) / 28;
+    return [jx + 18 * Math.cos(radians), jz + 18 * Math.sin(radians)];
+  });
+  pavement.polygon([island], roadLevel + 0.0012, '#c5c6b8');
+
+  // The display bridge is wider than its mapped carriageway. Connect its existing
+  // deck and sidewalks to the street over the first 19 m beyond each abutment.
+  for (const [abutment, street] of aprons as [Point, Point][]) {
+    const dx = street[0] - abutment[0],
+      dz = street[1] - abutment[1];
+    const length = Math.hypot(dx, dz);
+    const edge = (point: Point, offset: number, y: number): Vertex => {
+      const bridgeLength = Math.hypot(2.574, 6.093);
+      const sign = abutment[1] > 0 ? 1 : -1;
+      const nx =
+        point === abutment ? (-sign * 6.093) / bridgeLength : -dz / length;
+      const nz =
+        point === abutment ? (-sign * 2.574) / bridgeLength : dx / length;
+      return [
+        point[0] / 1000 + (nx * offset) / 116,
+        y,
+        point[1] / 1000 + (nz * offset) / 116,
+      ];
+    };
+    const deck = 0.008 + (0.6 * 1.85) / 116;
+    const ramp = (
+      left: number,
+      right: number,
+      leftEnd: number,
+      rightEnd: number,
+      y: number,
+      tint: string,
+    ) =>
+      pavement.quad(
+        edge(abutment, left, deck + y),
+        edge(abutment, right, deck + y),
+        edge(street, rightEnd, roadLevel + 0.0007 + y),
+        edge(street, leftEnd, roadLevel + 0.0007 + y),
+        tint,
+      );
+    ramp(-9.81, 9.81, -3.6, 3.6, 0, '#686f72');
+    ramp(-14.43, -9.81, -5.0, -3.6, 0.001, '#c2c2b9');
+    ramp(9.81, 14.43, 3.6, 5.0, 0.001, '#c2c2b9');
+  }
+}
+
 export function createTerrain(): THREE.Group {
   const ground = new Surfaces(),
     river = new Surfaces(),
     ripples = new Surfaces(),
-    town = new Surfaces();
+    trees = new Surfaces();
   for (const polygon of map.land) {
     ground.polygon(polygon, 0, '#fbfcfa');
     banks(ground, polygon, 0, '#b3b0a2');
   }
   for (const polygon of map.lawns) ground.polygon(polygon, 0.002, '#eef2ed');
-  for (const [w, path] of map.roads) {
-    const width = w / 1000;
-    for (let i = 1; i < path.length; i++) {
-      const [x, z] = path[i - 1]!,
-        [nx, nz] = path[i]!;
-      ground.ribbon(
-        x / 1000,
-        z / 1000,
-        nx / 1000,
-        nz / 1000,
-        0.0036,
-        width * 1.25,
-        '#f2f1e8',
-      );
-      ground.ribbon(
-        x / 1000,
-        z / 1000,
-        nx / 1000,
-        nz / 1000,
-        0.0048,
-        width,
-        width > 0.04 ? '#d6d9d4' : '#e1e3d8',
-      );
-    }
-  }
+  const pavement = new Surfaces();
+  addStreets(ground, pavement);
   addRiver(river, ripples);
-  addBuildings(town);
-  addTrees(town);
+  addTrees(trees);
   const group = new THREE.Group();
   const matte = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -422,15 +393,29 @@ export function createTerrain(): THREE.Group {
     roughness: 0.5,
   });
   const landscape = ground.mesh(snowyGround, true),
-    architecture = town.mesh(matte);
+    treeMesh = trees.mesh(matte);
   landscape.receiveShadow = true;
-  architecture.castShadow = true;
-  architecture.receiveShadow = true;
+  treeMesh.castShadow = true;
+  treeMesh.receiveShadow = true;
   const waterMesh = river.mesh(water, true),
     current = ripples.mesh(glints);
   waterMesh.receiveShadow = true;
   current.receiveShadow = true;
-  group.add(landscape, waterMesh, current, architecture);
+  const roadMaterial = matte.clone();
+  roadMaterial.map = aerial;
+  roadMaterial.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+      vec3 groundTone = texture2D(map, vMapUv).rgb;
+      diffuseColor.rgb *= mix(vec3(1.), groundTone, .24);
+    `,
+    );
+  };
+  const roads = pavement.mesh(roadMaterial, true);
+  roads.name = 'Road surfaces and crossings';
+  roads.receiveShadow = true;
+  group.add(landscape, waterMesh, current, roads, treeMesh);
   group.name = 'Mapped Włocławek waterfront';
   return group;
 }

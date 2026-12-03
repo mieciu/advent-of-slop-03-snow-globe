@@ -509,9 +509,12 @@ function cathedral() {
   const group = new THREE.Group();
   group.name = 'cathedral';
   group.add(walls.mesh(masonry()), trim.mesh());
-  group.scale.setScalar(2.2 / 116);
-  group.rotation.y = (-31 * Math.PI) / 180;
-  group.position.set(-0.85, 0.012, 2.53);
+  // Register the portal and choir tip to the 67.55 m mapped longitudinal extent.
+  // Local +x points southeast and the choir centreline fixes the lateral offset.
+  group.scale.set(0.915 / 116, 1 / 116, 1 / 116);
+  group.rotation.y = (-30 * Math.PI) / 180;
+  // The choir wall sits 0.64 m behind the tip of its eastern buttress.
+  group.position.set(-94.99 / 116, 0.002, 295.4 / 116);
   return group;
 }
 

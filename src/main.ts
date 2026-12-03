@@ -69,7 +69,7 @@ const placeButtons =
 async function start() {
   try {
     const { mountGlobe } = await import('./globe');
-    const globe = mountGlobe(canvas, (place) => {
+    const globe = await mountGlobe(canvas, (place) => {
       document
         .querySelector('.viewer')!
         .classList.toggle('closeup', place !== 'globe');

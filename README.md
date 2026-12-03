@@ -16,6 +16,6 @@ The Vite and Three.js site runs entirely in the browser. GitHub Actions publishe
 
 ## Sources
 
-The [map extract notes](src/data/README.md) document the shoreline, street network and building footprints. The green bridge follows the city's [published span dimensions](https://ted.europa.eu/pl/notice/426954-2025/pdfs). Both landmarks have been enlarged to keep their shapes visible inside the globe. Surrounding buildings use approximate heights and roof details where information is missing.
+The [map extract notes](src/data/README.md) document the shoreline, aerial imagery and streets. The cathedral sits on its mapped footprint beside the Bednarska, Wyszyńskiego, Tumska and Plac Kopernika junction. The bridge follows the city’s [published span dimensions](https://ted.europa.eu/pl/notice/426954-2025/pdfs), with a wider deck and taller trusses for visibility inside the globe. [Surrounding buildings](src/data/BUILDINGS.md) use surveyed three-dimensional geometry from Poland’s Head Office of Geodesy and Cartography (GUGiK).
 
 The field notes in the site include both [reference photographs and their credits](src/photos.ts).
