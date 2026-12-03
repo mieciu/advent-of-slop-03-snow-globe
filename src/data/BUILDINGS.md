@@ -1,6 +1,6 @@
 # Surveyed buildings around the cathedral
 
-The geometry in `waterfront-buildings.glb` comes from Poland’s Head Office of Geodesy and Cartography (GUGiK), National Geodetic and Cartographic Resource (PZGiK). Both city datasets are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The building surveys used throughout the globe come from Poland’s Head Office of Geodesy and Cartography (GUGiK), National Geodetic and Cartographic Resource (PZGiK). Both city datasets are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 - The Włocławek 2017 CityGML LoD2 survey supplies 252 building solids with separate measured roof and wall surfaces. The source sheets are N-34-123-A-a-1-2 and N-34-123-A-a-2-1. [Official archive, county 0464](https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD2/0464_gml.zip)
 - The 2024 CityGML LoD1 inventory supplies 14 further solids. These include the marina and two parts of the Diocesan Museum extension. Their outlines and heights are from the newer survey. The older solids were checked against this inventory using their identifiers and overlapping footprints. [Official 2024 archive](https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD1/2024/04/0464.zip) · [GUGiK’s model documentation](https://www.geoportal.gov.pl/en/data/other-data/3d-models-of-building/)
@@ -10,4 +10,10 @@ The geometry in `waterfront-buildings.glb` comes from Poland’s Head Office of 
 - Two courtyard elevations of the Major Seminary and the bell tower’s brick-and-plaster finish were sampled from Rafał Jendrzejewski’s photograph [WSD Wloclawek 13012023](https://commons.wikimedia.org/wiki/File:WSD_Wloclawek_13012023.jpg), dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The photographs were cropped, rectified and brightened.
 - The glass material on the Diocesan Museum’s eastern exhibition wing follows the glazing supplier’s description. Other unphotographed façades use simplified material finishes and the surveyed wall geometry. On street-facing elevations with mapped floor counts, the window spacing is illustrative. [Pilkington project description](https://www.pilkington.com/pl-pl/polska/aktualno%C5%9Bci/articles/poland/muzeum-diecezjalne-we-wloclawku)
 
-The GLB contains the mesh, texture coordinates, photographic textures and material finishes. The source datasets and images retain the individual licenses above.
+The background GLB contains 260 surveyed solids with their mesh, texture coordinates and material finishes. The source datasets and images retain the individual licenses above.
+
+## Waterfront landmarks
+
+Six surveyed solids are rendered separately for the palace, Piwna frontage, marina and parish church. Their replacements use the same local metre scale and map coordinates. [Palace and Piwna elevations](RIVERFRONT.md) · [Marina drawings and sources](MARINA.md) · [St John the Baptist survey and façade photographs](ST-JOHN.md)
+
+Most Zakochanych crosses the Zgłowiączka at its mouth. Its deck follows the endpoints of the mapped footway, about 40 metres apart. The paired tubular arches, hangers, transverse ties and timber deck follow published architectural details and a daylight photograph. The sloping concrete banks and lower paths follow the mapped edges of the channel. The bank grades, bridge sections, camber and fittings are approximate. [OpenStreetMap way 245262514](https://www.openstreetmap.org/way/245262514) · [Designers’ description in Architektura-murator](https://architektura.muratorplus.pl/realizacje/przystan-wodna-we-wloclawku-aa-c5y3-MtXU-SDAZ.html) · [Daytime photograph of the footbridge](https://commons.wikimedia.org/wiki/File:K%C5%82adka_nad_Zg%C5%82owi%C4%85czk%C4%85.jpg)

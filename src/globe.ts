@@ -4,8 +4,20 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createBuildings } from './buildings';
 import { createTerrain } from './terrain';
 import { createLandmarks } from './landmarks';
+import { createFootbridge } from './footbridge';
+import { createMarina } from './marina';
+import { createRiverfrontHouses } from './riverfront-houses';
+import { createStJohn } from './st-john';
 
-type Place = 'globe' | 'bridge' | 'cathedral';
+const views = {
+  bridge: { direction: [-1, 0.23, -0.33], distance: 10.4 },
+  cathedral: { direction: [0.44, 0.85, 0.92], distance: 2.95 },
+  palace: { direction: [0.93, 0.38, -0.5], distance: 1.45 },
+  marina: { direction: [0.06, 0.32, -1], distance: 1.92 },
+  'st-john': { direction: [-0.79, 0.32, 0.68], distance: 0.92 },
+  footbridge: { direction: [0.58, 0.29, -1], distance: 0.87 },
+} as const;
+export type Place = 'globe' | keyof typeof views;
 const homeDirection = new THREE.Vector3(-0.32, 0.35, -1.02).normalize();
 const homeTarget = new THREE.Vector3(0, 2.35, 0);
 const globeRadius = 5.85;
@@ -297,14 +309,13 @@ export async function mountGlobe(
     snow = createSnow(),
     city = createTerrain(),
     landmarks = createLandmarks();
-  object.add(
-    createPedestal(),
-    city,
-    landmarks,
-    snow.flakes,
-    glass,
-    await createBuildings(),
-  );
+  const [buildings, houses, church] = await Promise.all([
+    createBuildings(),
+    createRiverfrontHouses(),
+    createStJohn(),
+  ]);
+  landmarks.add(houses, church, createMarina(), createFootbridge());
+  object.add(createPedestal(), city, landmarks, snow.flakes, glass, buildings);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
   controls.enableDamping = true;
@@ -324,6 +335,7 @@ export async function mountGlobe(
     homeTarget.clone().addScaledVector(homeDirection, homeDistance);
   function frame(place: Place, animated = true) {
     active = place;
+    controls.enablePan = place !== 'globe';
     onFocus(place);
     const target = homeTarget.clone();
     let position = homePosition();
@@ -331,11 +343,11 @@ export async function mountGlobe(
       const landmark = landmarks.getObjectByName(place)!;
       const bounds = new THREE.Box3().setFromObject(landmark);
       bounds.getCenter(target);
-      const direction =
-        place === 'cathedral'
-          ? new THREE.Vector3(0.44, 0.85, 0.92)
-          : new THREE.Vector3(-1, 0.23, -0.33);
-      const distance = place === 'cathedral' ? 2.95 : 10.4;
+      // The pontoon extends well beyond the building and its viewing galleries.
+      if (place === 'marina') target.set(-342.9 / 116, 0.025, -41.1 / 116);
+      const view = views[place];
+      const direction = new THREE.Vector3(...view.direction);
+      const distance = view.distance;
       position = target
         .clone()
         .addScaledVector(
@@ -343,7 +355,8 @@ export async function mountGlobe(
           distance * Math.max(1, 1 / camera.aspect),
         );
     }
-    controls.minDistance = place === 'globe' ? 7 : 2.1;
+    controls.minDistance =
+      place === 'globe' ? 7 : Math.min(2.1, views[place].distance * 0.48);
     controls.maxDistance = homeDistance * 1.52;
     if (animated && !motion.matches) flight = { target, position };
     else {

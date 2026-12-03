@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bankProfile, shapeEmbankment } from './embankment';
 import rawMap from './data/wloclawek.json';
 import streetMap from './data/streets.json';
 import winterOrthophoto from './data/winter-ortho.webp';
@@ -44,13 +45,18 @@ function color(hex: string): THREE.Color {
 
 // One geometry per material keeps the miniature's hundreds of small features inexpensive to draw.
 class Surfaces {
+  constructor(private sculptBanks = false) {}
   positions: number[] = [];
   colors: number[] = [];
 
   triangle(a: Vertex, b: Vertex, c: Vertex, tint: string) {
     const { r, g, b: blue } = color(tint);
-    this.positions.push(...a, ...b, ...c);
-    this.colors.push(r, g, blue, r, g, blue, r, g, blue);
+    const append = (p: Vertex, q: Vertex, s: Vertex) => {
+      this.positions.push(...p, ...q, ...s);
+      this.colors.push(r, g, blue, r, g, blue, r, g, blue);
+    };
+    if (this.sculptBanks) shapeEmbankment(a, b, c, append);
+    else append(a, b, c);
   }
 
   quad(a: Vertex, b: Vertex, c: Vertex, d: Vertex, tint: string) {
@@ -88,6 +94,12 @@ class Surfaces {
         uv[j + 1] = 0.5 - this.positions[i + 2]! / 10;
       }
       geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    }
+    if (georeferenced && this.sculptBanks) {
+      const bank = new Float32Array((this.positions.length / 3) * 2);
+      for (let i = 0, j = 0; i < this.positions.length; i += 3, j += 2)
+        bank.set(bankProfile(this.positions[i]!, this.positions[i + 2]!), j);
+      geometry.setAttribute('bank', new THREE.BufferAttribute(bank, 2));
     }
     geometry.computeVertexNormals();
     return new THREE.Mesh(geometry, material);
@@ -192,14 +204,36 @@ function branch(
   }
 }
 
+// The church square contains rows of plantings spaced less than a metre apart.
+// Use their mapped spacing to estimate crown size where individual heights are unknown.
+function churchyardHeight(tx: number, tz: number, height: number) {
+  let nearest = 8;
+  for (const [otherX, otherZ] of map.trees) {
+    if (otherX === tx && otherZ === tz) continue;
+    nearest = Math.min(nearest, Math.hypot(tx - otherX, tz - otherZ) * 0.116);
+  }
+  return Math.min(height, (3.4 + nearest * 1.65) / 116);
+}
+
 function addTrees(s: Surfaces) {
   const rng = randomSequence(98321);
   const needles = ['#4b6759', '#385849', '#567262', '#526d5d'];
   for (const [tx, tz, conifer] of map.trees) {
     const x = tx / 1000,
       z = tz / 1000,
-      h = 0.09 + rng() * 0.16;
-    branch(s, [x, 0, z], [x, h * 0.92, z], h * 0.052, h * 0.009, '#6d6658');
+      typicalHeight = 0.09 + rng() * 0.16;
+    const inChurchyard = Math.hypot(x * 116 - 230.27, z * 116 - 297.63) < 62;
+    const h = inChurchyard
+      ? churchyardHeight(tx, tz, typicalHeight)
+      : typicalHeight;
+    branch(
+      s,
+      [x, 0, z],
+      [x, h * 0.92, z],
+      h * (inChurchyard ? 0.026 : 0.052),
+      h * 0.009,
+      '#6d6658',
+    );
     if (conifer) {
       const needle = needles[Math.floor(rng() * needles.length)]!;
       for (let tier = 0; tier < 4; tier++) {
@@ -355,7 +389,7 @@ function addStreets(ground: Surfaces, pavement: Surfaces) {
 }
 
 export function createTerrain(): THREE.Group {
-  const ground = new Surfaces(),
+  const ground = new Surfaces(true),
     river = new Surfaces(),
     ripples = new Surfaces(),
     trees = new Surfaces();
@@ -364,7 +398,7 @@ export function createTerrain(): THREE.Group {
     banks(ground, polygon, 0, '#b3b0a2');
   }
   for (const polygon of map.lawns) ground.polygon(polygon, 0.002, '#eef2ed');
-  const pavement = new Surfaces();
+  const pavement = new Surfaces(true);
   addStreets(ground, pavement);
   addRiver(river, ripples);
   addTrees(trees);
@@ -379,6 +413,34 @@ export function createTerrain(): THREE.Group {
   aerial.anisotropy = 4;
   const snowyGround = matte.clone();
   snowyGround.map = aerial;
+  snowyGround.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute vec2 bank; varying vec2 vBank;',
+      )
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvBank = bank;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vBank;')
+      .replace(
+        '#include <map_fragment>',
+        `
+        #include <map_fragment>
+        // The channel's concrete toe path and inclined panels pass below the timber deck.
+        float quay = vBank.y * (1.0 - smoothstep(9.6, 12.5, vBank.x));
+        vec2 metres = (vMapUv - 0.5) * 1160.0;
+        float panel = abs(fract((metres.y + metres.x*0.31) / 3.2) - 0.5) * 3.2;
+        float joint = 1.0 - smoothstep(0.016, 0.016 + fwidth(panel), panel);
+        float toe = smoothstep(2.8, 3.6, vBank.x);
+        vec3 concrete = mix(vec3(0.38,0.37,0.33), vec3(0.53,0.52,0.48), toe);
+        concrete *= 0.90 + 0.14 * texture2D(map, vMapUv).g - 0.19 * joint;
+        diffuseColor.rgb = mix(diffuseColor.rgb, concrete, quay);
+      `,
+      );
+  };
   const water = new THREE.MeshStandardMaterial({
     vertexColors: true,
     side: THREE.DoubleSide,

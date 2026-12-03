@@ -73,8 +73,8 @@ junction = Point(nodes["309764385"][0])
 widths = {"primary": 7.5, "secondary": 7.2, "tertiary": 6.4, "residential": 5.4,
           "living_street": 4.8, "service": 3.3, "pedestrian": 4.2, "cycleway": 2.4,
           "footway": 1.65, "path": 1.2, "steps": 1.55, "track": 2.8}
-# The model contains the main bridge's two separate mapped sidewalks.
-deck_footways = {"168246988", "856018192"}
+# Separate 3D decks carry the two main-bridge sidewalks and Most Zakochanych.
+deck_footways = {"168246988", "856018192", "245262514"}
 # Short mapped driveways often end at the door node itself. Stop their pavement
 # at the building face so the end cap cannot extend through the doorway.
 doorways = []

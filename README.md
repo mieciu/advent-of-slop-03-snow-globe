@@ -1,6 +1,6 @@
 # Włocławek in miniature
 
-An interactive snow globe of Włocławek for Day 3 of Advent of AI Slop. Drag to turn it, shake the globe to stir the snow, or select the bridge and cathedral for a closer look. Focus the canvas to rotate with the arrow keys, zoom with + and −, or return home with Home.
+An interactive snow globe of Włocławek for Day 3 of Advent of AI Slop. Drag to turn it, shake the globe to stir the snow, or select a landmark for a closer look at the bridge, cathedral or waterfront. In a close-up, right-drag or pan with two fingers to explore the surrounding buildings. Focus the canvas to rotate with the arrow keys, zoom with + and −, or return home with Home.
 
 [Open the snow globe](https://mieciu.github.io/advent-of-slop-03-snow-globe/)
 

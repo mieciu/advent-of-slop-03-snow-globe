@@ -5,6 +5,7 @@ import '@fontsource/dm-sans/latin-400.css';
 import '@fontsource/dm-sans/latin-600.css';
 import './style.css';
 import { photos } from './photos';
+import type { Place } from './globe';
 
 const $ = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -66,6 +67,7 @@ for (const key of ['bridge', 'cathedral'] as const) {
 const canvas = $<HTMLCanvasElement>('globe');
 const placeButtons =
   document.querySelectorAll<HTMLButtonElement>('[data-place]');
+const waterfrontView = $<HTMLSelectElement>('waterfront-view');
 async function start() {
   try {
     const { mountGlobe } = await import('./globe');
@@ -73,12 +75,16 @@ async function start() {
       document
         .querySelector('.viewer')!
         .classList.toggle('closeup', place !== 'globe');
+      waterfrontView.value =
+        place === 'bridge' || place === 'cathedral' ? 'globe' : place;
       for (const button of placeButtons)
         button.setAttribute(
           'aria-pressed',
           String(place === button.dataset.place),
         );
     });
+    waterfrontView.disabled = false;
+    waterfrontView.onchange = () => globe.frame(waterfrontView.value as Place);
     let timer: number;
     $('shake').onclick = () => {
       globe.shake();
@@ -126,6 +132,7 @@ async function start() {
   } catch (error) {
     console.error('Unable to render the interactive globe', error);
     canvas.hidden = true;
+    waterfrontView.hidden = true;
     const still = document.querySelector<HTMLImageElement>('.fallback')!;
     still.src = './photos/globe.webp';
     still.hidden = false;
