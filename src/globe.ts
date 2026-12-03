@@ -12,6 +12,8 @@ import { createStJohn } from './st-john';
 const views = {
   bridge: { direction: [-1, 0.23, -0.33], distance: 10.4 },
   cathedral: { direction: [0.44, 0.85, 0.92], distance: 2.95 },
+  piwna: { direction: [0.65, 0.41, 0.92], distance: 1.53 },
+  seminary: { direction: [0.23, 0.73, 1], distance: 1.93 },
   palace: { direction: [0.93, 0.38, -0.5], distance: 1.45 },
   marina: { direction: [0.06, 0.32, -1], distance: 1.92 },
   'st-john': { direction: [-0.79, 0.32, 0.68], distance: 0.92 },
@@ -340,11 +342,16 @@ export async function mountGlobe(
     const target = homeTarget.clone();
     let position = homePosition();
     if (place !== 'globe') {
-      const landmark = landmarks.getObjectByName(place)!;
-      const bounds = new THREE.Box3().setFromObject(landmark);
-      bounds.getCenter(target);
-      // The pontoon extends well beyond the building and its viewing galleries.
-      if (place === 'marina') target.set(-342.9 / 116, 0.025, -41.1 / 116);
+      if (place === 'seminary') {
+        // The seminary is part of the shared town mesh. Aim into its surveyed courtyard.
+        target.set(-137 / 116, 8 / 116, 410 / 116);
+      } else if (place === 'marina') {
+        // The pontoon extends well beyond the building and its viewing galleries.
+        target.set(-342.9 / 116, 0.025, -41.1 / 116);
+      } else {
+        const landmark = landmarks.getObjectByName(place)!;
+        new THREE.Box3().setFromObject(landmark).getCenter(target);
+      }
       const view = views[place];
       const direction = new THREE.Vector3(...view.direction);
       const distance = view.distance;

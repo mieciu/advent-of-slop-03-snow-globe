@@ -12,11 +12,8 @@ const $ = <T extends HTMLElement>(id: string) =>
 const snow =
   '<path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4.7l3 2 3-2M9 19.3l3-2 3 2M4.6 10.2l3.2-1.6-.2-3.4m8.8 13.6-.2-3.4 3.2-1.6M4.6 13.8l3.2 1.6-.2 3.4m8.8-13.6-.2 3.4 3.2 1.6"/>';
 const icons: Record<string, string> = {
-  logo: '<path d="M6.5 16.9a8.3 8.3 0 1 1 11 0M6.2 18h11.6l1.5 3.2H4.7L6.2 18Z"/><path d="M12 4.7v9.2m-4-7 8 4.6m-8 0 8-4.6"/>',
   snow,
   book: '<path d="M12 6C8.5 3.8 5.3 4 2.5 5v13c3-.9 6-.9 9.5 1.3 3.5-2.2 6.5-2.2 9.5-1.3V5c-2.8-1-6-1.2-9.5 1Zm0 0v13"/>',
-  focus:
-    '<path d="M3.5 8V3.5H8m8 0h4.5V8m0 8v4.5H16m-8 0H3.5V16"/><circle cx="12" cy="12" r="2"/>',
   orbit:
     '<ellipse cx="12" cy="12" rx="10" ry="4.3" transform="rotate(-22 12 12)"/><circle cx="12" cy="12" r="6.3"/>',
   pin: '<path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.1"/>',
@@ -67,24 +64,32 @@ for (const key of ['bridge', 'cathedral'] as const) {
 const canvas = $<HTMLCanvasElement>('globe');
 const placeButtons =
   document.querySelectorAll<HTMLButtonElement>('[data-place]');
-const waterfrontView = $<HTMLSelectElement>('waterfront-view');
+const viewer = document.querySelector<HTMLElement>('.viewer')!;
+
+function showSelection(place: Place) {
+  viewer.classList.toggle('closeup', place !== 'globe');
+  for (const button of placeButtons)
+    button.setAttribute('aria-pressed', String(button.dataset.place === place));
+}
+
+function bindLandmarks(frame: (place: Place) => void) {
+  for (const button of placeButtons) {
+    button.onclick = () => {
+      const place =
+        button.getAttribute('aria-pressed') === 'true'
+          ? 'globe'
+          : (button.dataset.place as Place);
+      frame(place);
+    };
+    button.disabled = false;
+  }
+}
+
 async function start() {
   try {
     const { mountGlobe } = await import('./globe');
-    const globe = await mountGlobe(canvas, (place) => {
-      document
-        .querySelector('.viewer')!
-        .classList.toggle('closeup', place !== 'globe');
-      waterfrontView.value =
-        place === 'bridge' || place === 'cathedral' ? 'globe' : place;
-      for (const button of placeButtons)
-        button.setAttribute(
-          'aria-pressed',
-          String(place === button.dataset.place),
-        );
-    });
-    waterfrontView.disabled = false;
-    waterfrontView.onchange = () => globe.frame(waterfrontView.value as Place);
+    const globe = await mountGlobe(canvas, showSelection);
+    bindLandmarks(globe.frame);
     let timer: number;
     $('shake').onclick = () => {
       globe.shake();
@@ -95,14 +100,6 @@ async function start() {
         label.textContent = 'Shake the globe';
       }, 2300);
     };
-    for (const button of placeButtons) {
-      button.onclick = () =>
-        globe.frame(
-          button.getAttribute('aria-pressed') === 'true'
-            ? 'globe'
-            : (button.dataset.place as 'bridge' | 'cathedral'),
-        );
-    }
     $('reset').onclick = () => globe.frame('globe');
     $('zoom-in').onclick = () => globe.zoom(0.82);
     $('zoom-out').onclick = () => globe.zoom(1 / 0.82);
@@ -132,19 +129,23 @@ async function start() {
   } catch (error) {
     console.error('Unable to render the interactive globe', error);
     canvas.hidden = true;
-    waterfrontView.hidden = true;
     const still = document.querySelector<HTMLImageElement>('.fallback')!;
-    still.src = './photos/globe.webp';
+    const globeAlt = still.alt;
+    function frame(place: Place) {
+      showSelection(place);
+      const button = Array.from(placeButtons).find(
+        (item) => item.dataset.place === place,
+      );
+      still.src = button?.querySelector('img')?.src ?? './photos/globe.webp';
+      still.alt = button
+        ? `Model view of ${button.textContent?.trim()}`
+        : globeAlt;
+    }
+    frame('globe');
     still.hidden = false;
     document.querySelector('.viewer-bar')!.setAttribute('hidden', '');
     $('shake').hidden = true;
-    for (const button of placeButtons)
-      button.onclick = () => {
-        notes.showModal();
-        $('photo-notes').children[
-          button.dataset.place === 'bridge' ? 0 : 1
-        ]?.scrollIntoView({ block: 'nearest' });
-      };
+    bindLandmarks(frame);
   }
 }
 void start();

@@ -88,21 +88,8 @@ footer {
   position: relative;
   z-index: 2;
 }
-.identity {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  text-decoration: none;
-  font: clamp(1.45rem, 2vw, 1.9rem) var(--serif);
-  letter-spacing: -0.02em;
-}
-.identity i {
-  width: 30px;
-  height: 30px;
-  color: var(--gold);
-}
 .notes-open {
-  margin-left: auto;
+  margin-right: auto;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -133,24 +120,6 @@ main {
   z-index: 1;
   padding: 52px 0;
   position: relative;
-}
-.location,
-.landmarks h2 {
-  color: var(--gold);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font: 600 0.75rem/1.5 var(--sans);
-  margin: 0;
-}
-.location {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-.location span {
-  width: 31px;
-  height: 1px;
-  background: var(--gold);
 }
 h1 {
   font: 400 clamp(4.5rem, 7.2vw, 8.4rem)/0.87 var(--serif);
@@ -197,62 +166,43 @@ h1 em {
   margin-top: 42px;
 }
 .landmarks h2 {
+  text-transform: uppercase;
+  font: 600 0.72rem/1.5 var(--sans);
+  margin: 0;
   color: #acb8b8;
-  font-size: 0.72rem;
   letter-spacing: 0.16em;
 }
 .landmark-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  max-width: 395px;
+  margin: 10px 12px 0 0;
 }
 .landmark-list button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 9px 5px 5px;
-  min-height: 42px;
+  text-align: left;
+  gap: 9px;
+  min-height: 44px;
+  padding: 3px 7px 3px 3px;
   border: 1px solid #ffffff2f;
   border-radius: 6px;
   color: #dce1dc;
   background: #21303875;
-  font-size: 0.85rem;
+  font: 400 .85rem/1.17 var(--sans);
 }
 .landmark-list button:hover,
 .landmark-list button[aria-pressed='true'] {
   border-color: #ceaf7c;
   background: #435052;
 }
-#waterfront-view {
-  display: block;
-  width: min(100%, 256px);
-  margin: 10px 0 0;
-  padding: 8px 10px;
-  color: #dce1dc;
-  background: #213038;
-  border: 1px solid #ffffff2f;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
-  color-scheme: dark;
-}
-#waterfront-view:focus-visible { outline: 2px solid var(--gold); }
-#waterfront-view[hidden] { display: none; }
-@media (max-width: 700px) {
-  #waterfront-view { margin-inline: auto; }
-}
 .landmark-list img {
-  width: 35px;
-  height: 30px;
+  flex: none;
+  width: 44px;
+  height: 36px;
   object-fit: cover;
   border-radius: 3px;
-}
-.landmark-list i {
-  height: 13px;
-  width: 13px;
-  color: var(--gold);
 }
 .viewer {
   align-self: stretch;
@@ -464,9 +414,6 @@ article a {
   .landmark-list {
     gap: 6px;
   }
-  .landmark-list i {
-    display: none;
-  }
   .landmark-list button {
     font-size: 0.8rem;
   }
@@ -488,14 +435,6 @@ article a {
     min-height: 60px;
     gap: 12px;
   }
-  .identity {
-    font-size: 1.35rem;
-    gap: 6px;
-  }
-  .identity i {
-    width: 24px;
-    height: 24px;
-  }
   .notes-open {
     gap: 5px;
     font-size: 0.75rem;
@@ -514,20 +453,11 @@ article a {
   .intro {
     display: contents;
   }
-  .location {
-    order: 0;
-    margin-top: 30px;
-    font-size: 0.69rem;
-    gap: 9px;
-  }
-  .location span {
-    width: 23px;
-  }
   h1 {
     order: 1;
     font-size: clamp(3.2rem, 10vw, 4.5rem);
     line-height: 1.05;
-    margin: 6px 0 0;
+    margin: 22px 0 0;
     letter-spacing: -0.035em;
   }
   h1 br {
@@ -569,13 +499,12 @@ article a {
   }
   .landmarks {
     order: 5;
-    align-self: center;
+    align-self: stretch;
     text-align: center;
     margin: 25px 0;
   }
   .landmark-list {
-    justify-content: center;
-    margin-top: 8px;
+    margin: 8px auto 0;
   }
   footer {
     min-height: 58px;
@@ -597,16 +526,9 @@ article a {
     height: 185px;
   }
 }
-@media (max-width: 385px) {
-  .identity {
-    font-size: 1.16rem;
-  }
-  .mast {
-    gap: 8px;
-  }
-  .notes-open i {
-    display: none;
-  }
+@media (max-width: 385px), (min-width: 701px) and (max-width: 900px) {
+  .landmark-list img { width: 30px; }
+  .landmark-list button { gap: 5px; }
 }
 .closeup .stage {
   overflow: hidden;
@@ -620,9 +542,7 @@ article a {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 @media (max-width: 700px) {
-  .identity,
-  .notes-open,
-  .landmark-list button {
+  .notes-open {
     white-space: nowrap;
   }
   h1 em {
@@ -636,20 +556,6 @@ article a {
   }
 }
 @media (max-width: 450px) {
-  .notes-open span {
-    display: none;
-  }
-  .notes-open i {
-    display: flex;
-    width: 19px;
-    height: 19px;
-  }
-  .notes-open {
-    padding: 8px;
-  }
-  .mast {
-    gap: 6px;
-  }
   h1 br {
     display: initial;
   }
@@ -665,20 +571,24 @@ article a {
 }
 @media (min-width: 701px) and (max-height: 700px) {
   .mast {
-    min-height: 60px;
+    min-height: 54px;
   }
   .intro {
-    padding-block: 15px;
+    padding-block: 10px;
+  }
+  .description {
+    max-width: 42ch;
+    line-height: 1.5;
   }
   .landmarks {
-    margin-top: 18px;
+    margin-top: 15px;
   }
   .shake {
     margin-top: 15px;
   }
   h1 {
-    margin-top: 16px;
-    margin-bottom: 16px;
+    margin: 0 0 12px;
+    font-size: clamp(4rem, 6vw, 5rem);
   }
   .stage {
     min-height: 335px;

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#111d24" />
     <link rel="icon" href="./globe.svg" type="image/svg+xml" />
-    <title>Włocławek in miniature · Snow Globe Atlas</title>
+    <title>Włocławek in miniature</title>
     <meta
       name="description"
       content="Turn and shake a 3D snow globe of Włocławek. Explore the green Śmigły-Rydz Bridge and the cathedral above the Vistula, modeled from maps and photographs."
@@ -13,7 +13,7 @@
     <meta property="og:type" content="website" />
     <meta
       property="og:title"
-      content="Włocławek in miniature · Snow Globe Atlas"
+      content="Włocławek in miniature"
     />
     <meta
       property="og:description"
@@ -27,9 +27,6 @@
   </head>
   <body>
     <header class="mast">
-      <a class="identity" href="./" aria-label="Snow Globe Atlas home"
-        ><i data-icon="logo"></i>Snow Globe Atlas</a
-      >
       <button class="notes-open" id="notes-open" aria-label="Open field notes">
         <i data-icon="book"></i><span>Field notes</span>
       </button>
@@ -37,7 +34,6 @@
     </header>
     <main>
       <section class="intro" aria-labelledby="city-title">
-        <p class="location"><span></span>Kuyavia, Poland</p>
         <h1 id="city-title">Włocławek<br /><em>in miniature.</em></h1>
         <p class="description">
           Look across the Vistula at the cathedral’s twin spires and the green
@@ -47,24 +43,33 @@
           <i data-icon="snow"></i><span>Shake the globe</span>
         </button>
         <div class="landmarks">
-          <h2>Landmark views</h2>
-          <div class="landmark-list">
-            <button data-place="bridge" aria-pressed="false">
-              <img src="./photos/bridge.jpg" alt="" /><span>Green bridge</span
-              ><i data-icon="focus"></i>
+          <h2 id="landmark-heading">Landmark views</h2>
+          <div class="landmark-list" role="group" aria-labelledby="landmark-heading">
+            <button type="button" data-place="bridge" aria-pressed="false" disabled>
+              <img src="./views/bridge.webp" alt="" /><span>Green bridge</span>
             </button>
-            <button data-place="cathedral" aria-pressed="false">
-              <img src="./photos/cathedral.jpg" alt="" /><span>Cathedral</span
-              ><i data-icon="focus"></i>
+            <button type="button" data-place="cathedral" aria-pressed="false" disabled>
+              <img src="./views/cathedral.webp" alt="" /><span>Cathedral</span>
+            </button>
+            <button type="button" data-place="palace" aria-pressed="false" disabled>
+              <img src="./views/palace.webp" alt="" /><span>Pałac Biskupi</span>
+            </button>
+            <button type="button" data-place="st-john" aria-pressed="false" disabled>
+              <img src="./views/st-john.webp" alt="" /><span>Kościół św. Jana Chrzciciela</span>
+            </button>
+            <button type="button" data-place="marina" aria-pressed="false" disabled>
+              <img src="./views/marina.webp" alt="" /><span>Przystań kajakowa</span>
+            </button>
+            <button type="button" data-place="footbridge" aria-pressed="false" disabled>
+              <img src="./views/footbridge.webp" alt="" /><span>Most Zakochanych</span>
+            </button>
+            <button type="button" data-place="piwna" aria-pressed="false" disabled>
+              <img src="./views/piwna.webp" alt="" /><span>Piwna 3</span>
+            </button>
+            <button type="button" data-place="seminary" aria-pressed="false" disabled>
+              <img src="./views/seminary.webp" alt="" /><span>Seminarium</span>
             </button>
           </div>
-          <select id="waterfront-view" aria-label="Explore the waterfront" disabled>
-            <option value="globe">More waterfront views</option>
-            <option value="palace">Pałac Biskupi</option>
-            <option value="marina">Przystań kajakowa</option>
-            <option value="st-john">Kościół św. Jana Chrzciciela</option>
-            <option value="footbridge">Most Zakochanych</option>
-          </select>
         </div>
       </section>
       <section class="viewer" aria-label="Interactive snow globe">
